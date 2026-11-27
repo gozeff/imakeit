@@ -4,6 +4,7 @@ import {
   ArrowUpRightIcon,
   LayersIcon,
   MoonIcon,
+  MousePointerClickIcon,
   PencilRulerIcon,
   SendIcon,
   StoreIcon,
@@ -164,6 +165,10 @@ function Stage({ id }: { id: ProjectId }) {
   return (
     <div id="work-main" className="flex min-w-0 animate-in flex-col gap-4 duration-500 fade-in">
       <div className="relative flex flex-col gap-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-8 rounded-full bg-gradient-to-tr from-indigo-500/25 via-violet-500/20 to-sky-500/25 blur-3xl"
+        />
         <div className="relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-2xl lg:mr-14">
           <div className="flex h-10 shrink-0 items-center border-b px-4">
             <span className="flex flex-1 gap-1.5" aria-hidden="true">
@@ -230,7 +235,8 @@ function Stage({ id }: { id: ProjectId }) {
           }
         />
       </div>
-      <p className="px-1 text-sm text-muted-foreground max-lg:text-center lg:pr-48">
+      <p className="flex items-center gap-2 px-1 text-sm text-muted-foreground max-lg:justify-center lg:pr-48">
+        <MousePointerClickIcon className="size-4" aria-hidden="true" />
         Сайт и телефон живые - нажмите и листайте
       </p>
     </div>
@@ -255,7 +261,7 @@ const plans = [
     need: ["Рассказ о продукте и кому он нужен", "Цифры для расчёта и тарифы", "Домен - поможем выбрать и подключить"],
   },
   {
-    t: "Витрина из канала", price: "от 40 000", d: "Пост в Telegram сам становится карточкой", ex: ["alex-cars.ru", "https://alex-cars.ru", "img/alex-desk.jpg"],
+    t: "Витрина из канала", price: "от 40 000", d: "Пост в канале сам становится карточкой", ex: ["alex-cars.ru", "https://alex-cars.ru", "img/alex-desk.jpg"],
     icon: SendIcon, tone: "sky",
     b: ["Каталог из постов канала", "Новый пост на сайте за минуты", "Подбор по цене и параметрам"],
     more: ["Каталог собирается из постов канала сам", "Новый пост на сайте через пару минут", "Подбор по цене и параметрам", "Заявки с сайта сразу в Telegram", "Все заявки в Excel одной кнопкой", "Версия для телефона, свой домен с https"],
@@ -301,7 +307,7 @@ function Plans() {
                     <p.icon className="size-5" aria-hidden="true" />
                   </span>
                   <CardTitle className="text-xl">{p.t}</CardTitle>
-                  <CardDescription className="text-sm lg:min-h-10">{p.d}</CardDescription>
+                  <CardDescription className="text-sm">{p.d}</CardDescription>
                 </CardHeader>
                 <CardContent className="relative">
                   <p className="flex items-baseline gap-1.5 tabular-nums">
@@ -501,8 +507,8 @@ export default function App() {
         className="relative flex flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
       >
         <section className={panel} aria-label={pages[0]}>
-          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-14 lg:py-0 lg:pb-8")}>
-            <div className="flex min-w-0 flex-col items-start gap-6">
+          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[5fr_7fr] lg:content-center lg:items-start lg:gap-14 lg:py-0 lg:pb-6")}>
+            <div className="flex min-w-0 flex-col items-start gap-6 *:animate-in *:duration-700 *:fill-mode-both *:fade-in *:slide-in-from-bottom-3 *:nth-2:delay-75 *:nth-3:delay-150 *:nth-4:delay-200 *:nth-5:delay-300 motion-reduce:*:animate-none">
               <Badge variant="outline" className="h-7 gap-2 rounded-full bg-card/60 px-3 text-sm backdrop-blur-md">
                 <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
                 Демо бесплатно, оплата после
