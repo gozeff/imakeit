@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/components/theme-provider.tsx"
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ThemeProvider defaultTheme="dark" storageKey="imakeit-theme">
+    <ThemeProvider defaultTheme="light" storageKey="imakeit-theme">
       <App />
     </ThemeProvider>
   </StrictMode>
