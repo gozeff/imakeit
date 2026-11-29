@@ -38,7 +38,7 @@ type ProjectId = "disp" | "alex" | "lapki"
 
 const projects: Record<
   ProjectId,
-  { tab: string; name: string; url: string; href: string; img: string; phone: string; bar: "light" | "dark" }
+  { tab: string; name: string; url: string; href: string; img: string; phone: string; bar: "light" | "dark"; tags: string[] }
 > = {
   disp: {
     tab: "Диспетчер",
@@ -48,6 +48,7 @@ const projects: Record<
     phone: "img/disp-phone.jpg",
     bar: "light",
     img: "img/rd-home.jpg",
+    tags: ["Расчёт экономии", "Веб-панель со звонком", "Мини-игры: бронь и баллы"],
   },
   alex: {
     tab: "Алекс Авто",
@@ -57,6 +58,7 @@ const projects: Record<
     phone: "img/alex-phone.jpg",
     bar: "dark",
     img: "img/alex-desk.jpg",
+    tags: ["Каталог из Telegram-канала", "Подбор по цене", "Заявки в Telegram и Excel"],
   },
   lapki: {
     tab: "Ярки Лапки",
@@ -66,6 +68,7 @@ const projects: Record<
     phone: "img/yl-phone.jpg",
     bar: "light",
     img: "img/yl-desk.jpg",
+    tags: ["Посадочные страницы под поиск", "Отдельный оптовый раздел", "Кнопки Ozon и Wildberries"],
   },
 }
 const order: ProjectId[] = ["disp", "alex", "lapki"]
@@ -95,43 +98,54 @@ function Stage({ id, onOpen }: { id: ProjectId; onOpen: () => void }) {
   const p = projects[id]
   const dot = "size-2.5 rounded-full bg-muted-foreground/30"
   return (
-    <div className="relative animate-in duration-500 fade-in">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-8 rounded-full bg-gradient-to-tr from-indigo-500/25 via-violet-500/20 to-sky-500/25 blur-3xl"
-      />
-      <div className="relative hidden flex-col overflow-hidden rounded-xl border bg-card shadow-2xl sm:flex">
-        <div className="grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b px-4">
-          <span className="flex gap-1.5" aria-hidden="true">
-            <span className={dot} />
-            <span className={dot} />
-            <span className={dot} />
-          </span>
-          <span className="w-64 rounded-md bg-muted py-0.5 text-center text-xs text-muted-foreground">{p.url}</span>
-        </div>
-        <button
-          type="button"
-          onClick={onOpen}
-          aria-label={`Открыть сайт ${p.url}`}
-          className={cn("relative aspect-[16/10] w-full overflow-hidden", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
-        >
-          <img src={p.img} alt={`Сайт ${p.url}`} className="absolute inset-0 size-full object-cover object-top" />
-        </button>
-        <BorderBeam size={260} duration={12} />
-      </div>
-      <PhonePreview
-        name={p.name}
-        href={p.href}
-        poster={p.phone}
-        bar={p.bar}
-        trigger={
-          <div className="relative mx-auto w-56 cursor-zoom-in sm:hidden" aria-label={`Полистать ${p.name} на телефоне`}>
-            <PhoneFrame bar={p.bar}>
-              <img src={p.phone} alt="" className="absolute inset-0 size-full object-cover object-top" />
-            </PhoneFrame>
+    <div className="flex animate-in flex-col gap-4 duration-500 fade-in">
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-8 rounded-full bg-gradient-to-tr from-indigo-500/25 via-violet-500/20 to-sky-500/25 blur-3xl"
+        />
+        <div className="relative hidden flex-col overflow-hidden rounded-xl border bg-card shadow-2xl sm:flex">
+          <div className="grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b px-4">
+            <span className="flex gap-1.5" aria-hidden="true">
+              <span className={dot} />
+              <span className={dot} />
+              <span className={dot} />
+            </span>
+            <span className="w-64 rounded-md bg-muted py-0.5 text-center text-xs text-muted-foreground">{p.url}</span>
           </div>
-        }
-      />
+          <button
+            type="button"
+            onClick={onOpen}
+            aria-label={`Открыть сайт ${p.url}`}
+            className={cn("relative aspect-[16/10] w-full overflow-hidden", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
+          >
+            <img src={p.img} alt={`Сайт ${p.url}`} className="absolute inset-0 size-full object-cover object-top" />
+          </button>
+          <BorderBeam size={260} duration={12} />
+        </div>
+        <PhonePreview
+          name={p.name}
+          href={p.href}
+          poster={p.phone}
+          bar={p.bar}
+          trigger={
+            <div className="relative mx-auto w-56 cursor-zoom-in sm:hidden" aria-label={`Полистать ${p.name} на телефоне`}>
+              <PhoneFrame bar={p.bar}>
+                <img src={p.phone} alt="" className="absolute inset-0 size-full object-cover object-top" />
+              </PhoneFrame>
+            </div>
+          }
+        />
+      </div>
+      <ul className="flex flex-wrap justify-center gap-2 sm:justify-start" aria-label={`Что есть на сайте ${p.url}`}>
+        {p.tags.map((t) => (
+          <li key={t}>
+            <Badge variant="secondary" className="h-7 px-3">
+              {t}
+            </Badge>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -387,7 +401,7 @@ export default function App() {
         className="relative flex flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
       >
         <section className={panel} aria-label={pages[0]}>
-          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[minmax(29rem,1fr)_minmax(0,60rem)] lg:content-center lg:items-center lg:gap-6 lg:py-0 lg:pb-6")}>
+          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[minmax(29rem,1fr)_minmax(0,58rem)] lg:content-center lg:items-center lg:gap-6 lg:py-0")}>
             <div className="flex min-w-0 flex-col items-start gap-6 *:animate-in *:duration-700 *:fill-mode-both *:fade-in *:slide-in-from-bottom-3 *:nth-2:delay-75 *:nth-3:delay-150 *:nth-4:delay-200 motion-reduce:*:animate-none">
               <Badge
                 variant="outline"
