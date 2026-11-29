@@ -148,12 +148,16 @@ export function PhoneFrame({
 /* Плитка-скриншот → окно с живым сайтом */
 export function SitePreview({
   trigger,
+  open,
+  onOpenChange,
   name,
   url,
   href,
   poster,
 }: {
-  trigger: React.ReactElement
+  trigger?: React.ReactElement
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   name: string
   url: string
   href: string
@@ -161,8 +165,14 @@ export function SitePreview({
 }) {
   const [full, setFull] = useState(false)
   return (
-    <Dialog onOpenChange={(o) => !o && setFull(false)}>
-      <DialogTrigger nativeButton={false} render={trigger} />
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        onOpenChange?.(o)
+        if (!o) setFull(false)
+      }}
+    >
+      {trigger && <DialogTrigger nativeButton={false} render={trigger} />}
       <DialogContent
         className={cn("gap-0 overflow-clip p-0 transition-none sm:max-w-none", full && "flex flex-col")}
         style={
@@ -210,20 +220,24 @@ export function SitePreview({
 /* Телефон → крупный живой телефон, можно листать */
 export function PhonePreview({
   trigger,
+  open,
+  onOpenChange,
   name,
   href,
   poster,
   bar,
 }: {
-  trigger: React.ReactElement
+  trigger?: React.ReactElement
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   name: string
   href: string
   poster: string
   bar?: "light" | "dark"
 }) {
   return (
-    <Dialog>
-      <DialogTrigger nativeButton={false} render={trigger} />
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {trigger && <DialogTrigger nativeButton={false} render={trigger} />}
       <DialogContent
         showCloseButton={false}
         className="w-auto max-w-none items-center justify-items-center gap-3 bg-transparent p-0 ring-0 sm:max-w-none"

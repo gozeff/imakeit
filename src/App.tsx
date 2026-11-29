@@ -3,10 +3,12 @@ import {
   ArrowRightIcon,
   ArrowUpRightIcon,
   LayersIcon,
+  MonitorIcon,
   MoonIcon,
   MousePointerClickIcon,
   PencilRulerIcon,
   SendIcon,
+  SmartphoneIcon,
   StoreIcon,
   SunIcon,
 } from "lucide-react"
@@ -113,9 +115,13 @@ function ext(href: string) {
 
 /* ---------- Экран 1: работы ---------- */
 
+type Device = "desk" | "phone"
+
 function Stage({ id }: { id: ProjectId }) {
   const p = projects[id]
   const [sec, setSec] = useState(0)
+  const [device, setDevice] = useState<Device>("desk")
+  const [live, setLive] = useState(false)
   const [, href, img] = p.links[sec]
   useEffect(() => {
     p.links.forEach(([, , src]) => {
@@ -123,50 +129,74 @@ function Stage({ id }: { id: ProjectId }) {
     })
   }, [p])
   const dot = "size-2.5 rounded-full bg-muted-foreground/30"
+  const phone = (
+    <PhoneFrame bar={p.bar}>
+      <img src={p.phone} alt="" className="absolute inset-0 size-full object-cover object-top" />
+    </PhoneFrame>
+  )
   return (
-    <div className="flex min-w-0 animate-in flex-col gap-3 duration-500 fade-in">
+    <div className="@container flex min-w-0 animate-in flex-col gap-3 duration-500 fade-in">
       <div className="relative">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-8 rounded-full bg-gradient-to-tr from-indigo-500/25 via-violet-500/20 to-sky-500/25 blur-3xl"
         />
-        <div className="relative hidden flex-col overflow-hidden rounded-xl border bg-card shadow-2xl sm:mr-10 sm:flex">
-          <div className="flex h-10 shrink-0 items-center border-b px-4">
-            <span className="flex flex-1 gap-1.5" aria-hidden="true">
+        <div className="relative hidden flex-col overflow-hidden rounded-xl border bg-card shadow-2xl sm:flex">
+          <div className="flex h-11 shrink-0 items-center gap-3 border-b px-4">
+            <span className="flex gap-1.5" aria-hidden="true">
               <span className={dot} />
               <span className={dot} />
               <span className={dot} />
             </span>
-            <span className="rounded-md bg-muted px-8 py-0.5 text-xs text-muted-foreground">{p.url}</span>
-            <span className="flex flex-1 justify-end">
-              <Button variant="ghost" size="icon-sm" aria-label={`Открыть ${p.url} в новой вкладке`} render={ext(p.href)}>
-                <ArrowUpRightIcon />
+            <a
+              href={p.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Открыть ${p.url} в новой вкладке`}
+              className="flex items-center gap-1 rounded-md bg-muted px-3 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {p.url}
+              <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+            </a>
+            <span className="ml-auto flex items-center gap-2">
+              <ToggleGroup
+                variant="outline"
+                value={[device]}
+                onValueChange={(v) => v.length && setDevice(v[0] as Device)}
+                aria-label="На чём смотреть"
+              >
+                <ToggleGroupItem value="desk" aria-label="Компьютер" className="aria-pressed:bg-foreground/10">
+                  <MonitorIcon />
+                  <span className="@max-[44rem]:hidden">Компьютер</span>
+                </ToggleGroupItem>
+                <ToggleGroupItem value="phone" aria-label="Телефон" className="aria-pressed:bg-foreground/10">
+                  <SmartphoneIcon />
+                  <span className="@max-[44rem]:hidden">Телефон</span>
+                </ToggleGroupItem>
+              </ToggleGroup>
+              <Button onClick={() => setLive(true)} aria-label={`Листать ${p.name} живьём`}>
+                <MousePointerClickIcon data-icon="inline-start" />
+                <span className="@max-[30rem]:hidden">Листать живьём</span>
               </Button>
             </span>
           </div>
-          <SitePreview
-            name={p.name}
-            url={p.url}
-            href={href}
-            poster={img}
-            trigger={
-              <div
-                className={cn("relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
-                aria-label={`Открыть ${p.name} живьём`}
-              >
-                <img
-                  key={img}
-                  src={img}
-                  alt={`${p.name}: ${p.links[sec][0]}`}
-                  className="absolute inset-0 size-full animate-in object-cover object-top duration-500 fade-in"
-                />
-                <Badge variant="secondary" className="absolute bottom-3 left-3 h-7 gap-1.5 rounded-full px-3 text-sm shadow-lg">
-                  <MousePointerClickIcon data-icon="inline-start" />
-                  Сайт и телефон живые - нажмите и листайте
-                </Badge>
+          <div
+            onClick={() => setLive(true)}
+            className={cn("relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
+          >
+            {device === "desk" ? (
+              <img
+                key={img}
+                src={img}
+                alt={`${p.name}: ${p.links[sec][0]}`}
+                className="absolute inset-0 size-full animate-in object-cover object-top duration-500 fade-in"
+              />
+            ) : (
+              <div className="absolute inset-0 flex animate-in items-center justify-center bg-muted duration-500 fade-in">
+                <div className="w-[26%]">{phone}</div>
               </div>
-            }
-          />
+            )}
+          </div>
           <BorderBeam size={260} duration={12} />
         </div>
         <PhonePreview
@@ -175,23 +205,23 @@ function Stage({ id }: { id: ProjectId }) {
           poster={p.phone}
           bar={p.bar}
           trigger={
-            <div
-              className="relative mx-auto w-56 cursor-zoom-in transition-transform duration-500 ease-out hover:-translate-y-2 motion-reduce:transition-none sm:absolute sm:right-0 sm:bottom-6 sm:w-44"
-              aria-label={`Полистать ${p.name} на телефоне`}
-            >
-              <PhoneFrame bar={p.bar}>
-                <img src={p.phone} alt="" className="absolute inset-0 size-full object-cover object-top" />
-              </PhoneFrame>
+            <div className="relative mx-auto w-56 cursor-zoom-in sm:hidden" aria-label={`Полистать ${p.name} на телефоне`}>
+              {phone}
             </div>
           }
         />
       </div>
+      <SitePreview open={live && device === "desk"} onOpenChange={setLive} name={p.name} url={p.url} href={href} poster={img} />
+      <PhonePreview open={live && device === "phone"} onOpenChange={setLive} name={p.name} href={p.href} poster={p.phone} bar={p.bar} />
       <ToggleGroup
         variant="outline"
-        size="sm"
         spacing={1}
         value={[String(sec)]}
-        onValueChange={(v) => v.length && setSec(Number(v[0]))}
+        onValueChange={(v) => {
+          if (!v.length) return
+          setSec(Number(v[0]))
+          setDevice("desk")
+        }}
         className="hidden flex-wrap sm:flex"
         aria-label="Страницы сайта"
       >
@@ -199,7 +229,7 @@ function Stage({ id }: { id: ProjectId }) {
           <ToggleGroupItem
             key={label}
             value={String(i)}
-            className="bg-card/80 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90"
+            className="bg-card/80 in-[.scene]:@max-[54rem]:px-2 in-[.scene]:@max-[54rem]:text-[1rem] aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90"
           >
             {label}
           </ToggleGroupItem>
@@ -299,7 +329,7 @@ function Steps() {
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground/10 text-sm font-semibold tabular-nums">
             {i + 1}
           </span>
-          <span className="text-[0.9375rem] font-medium">{s}</span>
+          <span className="font-medium">{s}</span>
           {i < steps.length - 1 && <span aria-hidden="true" className="hidden h-px flex-1 bg-border lg:block" />}
         </li>
       ))}
@@ -407,7 +437,7 @@ export default function App() {
   }, [page])
 
   const panel = "h-full w-full shrink-0 snap-start overflow-y-auto"
-  const wrap = "mx-auto w-full max-w-[108rem] px-4 md:px-6 lg:px-10"
+  const wrap = "mx-auto w-full max-w-[105rem] px-4 md:px-6 lg:px-16"
 
   return (
     <div
@@ -452,7 +482,7 @@ export default function App() {
         className="relative flex flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
       >
         <section className={panel} aria-label={pages[0]}>
-          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[34rem_minmax(0,66rem)] lg:content-center lg:items-center lg:justify-between lg:gap-6 lg:py-0 lg:pb-6")}>
+          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[minmax(29rem,1fr)_minmax(0,63.5rem)] lg:content-center lg:items-center lg:gap-6 lg:py-0 lg:pb-6")}>
             <div className="flex min-w-0 flex-col items-start gap-6 *:animate-in *:duration-700 *:fill-mode-both *:fade-in *:slide-in-from-bottom-3 *:nth-2:delay-75 *:nth-3:delay-150 *:nth-4:delay-200 motion-reduce:*:animate-none">
               <Badge
                 variant="outline"
@@ -463,7 +493,7 @@ export default function App() {
                 Демо бесплатно, оплата после
                 <ArrowRightIcon data-icon="inline-end" />
               </Badge>
-              <h1 className="text-[2.5rem] leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+              <h1 className="text-[2.5rem] leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl lg:text-[3.125rem]">
                 Делаю красивые сайты <AuroraText colors={AURORA}>по канонам</AuroraText>
               </h1>
               <p className="max-w-md text-lg text-balance text-muted-foreground lg:text-xl">

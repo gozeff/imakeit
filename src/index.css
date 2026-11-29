@@ -185,6 +185,15 @@
     @apply font-sans;
     }
 }
+/* Сцена сжимается под окно: мелкий текст крупнее, чтобы на экране выходил обычный 14-й */
+.scene {
+  --text-xs: 1rem;
+  --text-sm: 1.0625rem;
+  --text-base: 1.1875rem;
+  --text-lg: 1.3125rem;
+  --text-xl: 1.4375rem;
+  --text-2xl: 1.625rem;
+}
 @keyframes nudge {
   0%, 62%, 100% { transform: translateY(0); }
   70% { transform: translateY(-10px); }
