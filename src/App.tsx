@@ -130,7 +130,7 @@ function Stage({ id }: { id: ProjectId }) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-8 rounded-full bg-gradient-to-tr from-indigo-500/25 via-violet-500/20 to-sky-500/25 blur-3xl"
         />
-        <div className="relative hidden flex-col overflow-hidden rounded-xl border bg-card shadow-2xl sm:mr-24 sm:flex">
+        <div className="relative hidden flex-col overflow-hidden rounded-xl border bg-card shadow-2xl sm:mr-16 sm:flex">
           <div className="flex h-10 shrink-0 items-center border-b px-4">
             <span className="flex flex-1 gap-1.5" aria-hidden="true">
               <span className={dot} />
@@ -151,7 +151,7 @@ function Stage({ id }: { id: ProjectId }) {
             poster={img}
             trigger={
               <div
-                className={cn("relative aspect-[6/5] cursor-zoom-in overflow-hidden", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
+                className={cn("relative aspect-[4/3] cursor-zoom-in overflow-hidden lg:max-h-[38.5rem]", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
                 aria-label={`Открыть ${p.name} живьём`}
               >
                 <img
@@ -159,6 +159,10 @@ function Stage({ id }: { id: ProjectId }) {
                   src={img}
                   alt={`${p.name}: ${p.links[sec][0]}`}
                   className="absolute inset-x-0 top-0 h-auto w-full animate-in duration-500 fade-in"
+                />
+                <span
+                  aria-hidden="true"
+                  className={cn("pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t to-transparent", p.bar === "dark" ? "from-neutral-950" : "from-white")}
                 />
                 <Badge variant="secondary" className="absolute bottom-3 left-3 h-7 gap-1.5 rounded-full px-3 text-sm shadow-lg">
                   <MousePointerClickIcon data-icon="inline-start" />
@@ -407,7 +411,7 @@ export default function App() {
   }, [page])
 
   const panel = "h-full w-full shrink-0 snap-start overflow-y-auto"
-  const wrap = "mx-auto w-full max-w-[96rem] px-4 md:px-6 lg:px-10"
+  const wrap = "mx-auto w-full max-w-[104rem] px-4 md:px-6 lg:px-10"
 
   return (
     <div
@@ -452,7 +456,7 @@ export default function App() {
         className="relative flex flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
       >
         <section className={panel} aria-label={pages[0]}>
-          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[38rem_minmax(0,1fr)] lg:content-center lg:items-center lg:gap-10 lg:py-0 lg:pb-6")}>
+          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[34rem_minmax(0,1fr)] lg:content-center lg:items-center lg:gap-8 lg:py-0 lg:pb-6")}>
             <div className="flex min-w-0 flex-col items-start gap-6 *:animate-in *:duration-700 *:fill-mode-both *:fade-in *:slide-in-from-bottom-3 *:nth-2:delay-75 *:nth-3:delay-150 *:nth-4:delay-200 motion-reduce:*:animate-none">
               <Badge
                 variant="outline"
@@ -463,7 +467,7 @@ export default function App() {
                 Демо бесплатно, оплата после
                 <ArrowRightIcon data-icon="inline-end" />
               </Badge>
-              <h1 className="text-[2.5rem] leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl lg:text-[4.25rem]">
+              <h1 className="text-[2.5rem] leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
                 Делаю красивые сайты <AuroraText colors={AURORA}>по канонам</AuroraText>
               </h1>
               <p className="max-w-md text-lg text-balance text-muted-foreground lg:text-xl">
