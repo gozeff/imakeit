@@ -7,6 +7,7 @@ import {
   MousePointerClickIcon,
   PencilRulerIcon,
   SendIcon,
+  ShoppingBagIcon,
   StoreIcon,
   SunIcon,
 } from "lucide-react"
@@ -32,6 +33,7 @@ const tones = {
   cyan: { chip: "bg-cyan-500/15 text-cyan-600 ring-cyan-500/30 dark:text-cyan-300", wash: "from-cyan-500/20", line: "via-cyan-400/80", badge: "bg-cyan-500 text-white" },
   teal: { chip: "bg-teal-500/15 text-teal-600 ring-teal-500/30 dark:text-teal-300", wash: "from-teal-500/20", line: "via-teal-400/80", badge: "bg-teal-500 text-white" },
   emerald: { chip: "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30 dark:text-emerald-300", wash: "from-emerald-500/20", line: "via-emerald-400/80", badge: "bg-emerald-500 text-white" },
+  green: { chip: "bg-green-500/15 text-green-600 ring-green-500/30 dark:text-green-300", wash: "from-green-500/20", line: "via-green-400/80", badge: "bg-green-500 text-white" },
 } as const
 
 type ProjectId = "disp" | "alex" | "lapki"
@@ -77,7 +79,7 @@ const projects: Record<
     bar: "light",
     img: "img/yl-desk.jpg",
     tags: [
-      ["Посадочные страницы", "https://yarkilapki.ru/polotence-s-kapyushonom", "img/yl-landing.jpg"],
+      ["SEO-продвижение", "https://yarkilapki.ru/polotence-s-kapyushonom", "img/yl-landing.jpg"],
       ["Отдельный оптовый раздел", "https://opt.yarkilapki.ru/mochalki-optom", "img/yl-opt.jpg"],
       ["Кнопки Ozon и Wildberries", "https://yarkilapki.ru/", "img/yl-desk.jpg"],
     ],
@@ -200,51 +202,60 @@ const plans = [
     more: ["Ваши объявления с Авито сами появляются на сайте", "Сообщения покупателей с Авито приходят в Telegram", "Заявки с сайта - туда же", "Все заявки в Excel одной кнопкой", "Версия для телефона, свой домен с https"],
     need: ["Кабинет Авито и ключи доступа из раздела «Для профессионалов»", "Домен - поможем выбрать и подключить"],
   },
+  {
+    t: "Сайт бренда", price: "от 80 000", d: "Товары, рассказ о\u00a0бренде и\u00a0оптовый раздел", ex: ["yarkilapki.ru", "https://yarkilapki.ru", "img/yl-desk.jpg"],
+    icon: ShoppingBagIcon, tone: "green",
+    b: ["Своя страница у каждого товара", "Страницы под запросы в поиске", "Оптовый раздел с расчётом партии"],
+    more: ["Своя страница у каждого товара", "Страницы под запросы в поиске", "Оптовый раздел с расчётом партии", "Кнопки Ozon и Wildberries", "Страницы о производстве и компании", "Версия для телефона, свой домен с https"],
+    need: ["Фото и описания товаров", "Рассказ о бренде и производстве", "Домен - поможем выбрать и подключить"],
+  },
 ] as const
 
 function Plans() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-      {plans.map((p) => {
-        const t = tones[p.tone]
-        return (
-          <PlanDialog
-            key={p.t}
-            plan={p}
-            tone={t}
-            icon={p.icon}
-            trigger={
-              <Card className="relative cursor-pointer gap-5 overflow-hidden bg-card/85 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-                <span aria-hidden="true" className={cn("pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b to-transparent", t.wash)} />
-                <span aria-hidden="true" className={cn("pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent to-transparent", t.line)} />
-                <CardHeader className="relative flex-1 content-start gap-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={cn("flex size-11 items-center justify-center rounded-xl", t.badge)}>
-                      <p.icon className="size-5" aria-hidden="true" />
-                    </span>
-                    {p.ex && <Badge variant="outline">{"Как " + p.ex[0]}</Badge>}
-                  </div>
-                  <CardTitle className="text-xl">{p.t}</CardTitle>
-                  <CardDescription className="text-sm text-balance">{p.d}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="flex items-baseline gap-1.5 tabular-nums">
-                    <span className="text-sm text-muted-foreground">от</span>
-                    <span className="text-4xl font-semibold tracking-tight">{p.price.replace(/^от\s/, "")} ₽</span>
-                  </p>
-                </CardContent>
-                <CardFooter className="justify-between text-sm font-medium">
-                  Подробнее и заявка
-                  <ArrowRightIcon
-                    className="size-4 text-muted-foreground transition-transform group-hover/card:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </CardFooter>
-              </Card>
-            }
-          />
-        )
-      })}
+    <div className="@container">
+      <div className="grid gap-4 sm:grid-cols-2 @4xl:grid-cols-3 @[72rem]:grid-cols-5 lg:gap-5">
+        {plans.map((p) => {
+          const t = tones[p.tone]
+          return (
+            <PlanDialog
+              key={p.t}
+              plan={p}
+              tone={t}
+              icon={p.icon}
+              trigger={
+                <Card className="relative cursor-pointer gap-5 overflow-hidden bg-card/85 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  <span aria-hidden="true" className={cn("pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b to-transparent", t.wash)} />
+                  <span aria-hidden="true" className={cn("pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent to-transparent", t.line)} />
+                  <CardHeader className="relative flex-1 content-start gap-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={cn("flex size-11 items-center justify-center rounded-xl", t.badge)}>
+                        <p.icon className="size-5" aria-hidden="true" />
+                      </span>
+                      {p.ex && <Badge variant="outline">{"Как " + p.ex[0]}</Badge>}
+                    </div>
+                    <CardTitle className="text-xl">{p.t}</CardTitle>
+                    <CardDescription className="text-sm text-balance">{p.d}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="flex items-baseline gap-1.5 tabular-nums">
+                      <span className="text-sm text-muted-foreground">от</span>
+                      <span className="text-4xl font-semibold tracking-tight">{p.price.replace(/^от\s/, "")} ₽</span>
+                    </p>
+                  </CardContent>
+                  <CardFooter className="justify-between text-sm font-medium">
+                    Подробнее и заявка
+                    <ArrowRightIcon
+                      className="size-4 text-muted-foreground transition-transform group-hover/card:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </CardFooter>
+                </Card>
+              }
+            />
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -503,7 +514,7 @@ export default function App() {
         </section>
 
         <section className={panel} aria-label={pages[1]}>
-          <div className={cn(wrap, "flex flex-col gap-8 py-6 lg:h-full lg:justify-center lg:gap-10 lg:py-0 lg:pb-10")}>
+          <div className={cn(wrap, "flex flex-col gap-8 py-6 lg:min-h-full lg:justify-center lg:gap-10 lg:py-0 lg:pb-10")}>
             <h2 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance lg:text-6xl">
               Сначала сайт, <AuroraText colors={AURORA_PRICE}>потом оплата</AuroraText>
             </h2>
