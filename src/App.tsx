@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from "react"
 import {
   ArrowRightIcon,
-  ArrowUpRightIcon,
   LayersIcon,
-  MonitorIcon,
+  Maximize2Icon,
   MoonIcon,
   MousePointerClickIcon,
   PencilRulerIcon,
   SendIcon,
-  SmartphoneIcon,
   StoreIcon,
   SunIcon,
 } from "lucide-react"
@@ -24,7 +22,6 @@ import { InputGroup, InputGroupInput } from "@/components/ui/input-group"
 import { LEGAL, PhoneFrame, PhonePreview, PlanDialog, SitePreview } from "@/components/previews"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
 
 const TG = "https://t.me/BarniSolo"
@@ -41,7 +38,7 @@ type ProjectId = "disp" | "alex" | "lapki"
 
 const projects: Record<
   ProjectId,
-  { tab: string; name: string; url: string; href: string; phone: string; bar: "light" | "dark"; links: [string, string, string][] }
+  { tab: string; name: string; url: string; href: string; img: string; phone: string; bar: "light" | "dark" }
 > = {
   disp: {
     tab: "Диспетчер",
@@ -50,16 +47,7 @@ const projects: Record<
     href: "https://restdisp.ru",
     phone: "img/disp-phone.jpg",
     bar: "light",
-    links: [
-      ["Главная", "https://restdisp.ru/#home", "img/rd-home.jpg"],
-      ["Экономия", "https://restdisp.ru/#calc", "img/rd-calc.jpg"],
-      ["Касса", "https://restdisp.ru/#pos", "img/rd-pos.jpg"],
-      ["Веб-панель", "https://restdisp.ru/#panel", "img/rd-panel.jpg"],
-      ["Бронь и баллы", "https://restdisp.ru/#more", "img/rd-more.jpg"],
-      ["Механика", "https://restdisp.ru/#logic", "img/rd-logic.jpg"],
-      ["Сравнение", "https://restdisp.ru/#compare", "img/rd-compare.jpg"],
-      ["Тарифы", "https://restdisp.ru/#tariff", "img/rd-tariff.jpg"],
-    ],
+    img: "img/rd-home.jpg",
   },
   alex: {
     tab: "Алекс Авто",
@@ -68,13 +56,7 @@ const projects: Record<
     href: "https://alex-cars.ru",
     phone: "img/alex-phone.jpg",
     bar: "dark",
-    links: [
-      ["Главная", "https://alex-cars.ru/", "img/alex-desk.jpg"],
-      ["Каталог", "https://alex-cars.ru/#/catalog", "img/al-catalog.jpg"],
-      ["Статьи", "https://alex-cars.ru/#/live", "img/al-live.jpg"],
-      ["Как работаем", "https://alex-cars.ru/#/#how", "img/al-how.jpg"],
-      ["Контакты", "https://alex-cars.ru/#/#contacts", "img/al-contacts.jpg"],
-    ],
+    img: "img/alex-desk.jpg",
   },
   lapki: {
     tab: "Ярки Лапки",
@@ -83,13 +65,7 @@ const projects: Record<
     href: "https://yarkilapki.ru",
     phone: "img/yl-phone.jpg",
     bar: "light",
-    links: [
-      ["Главная", "https://yarkilapki.ru/", "img/yl-desk.jpg"],
-      ["Зверята", "https://yarkilapki.ru/zveryata/", "img/yl-zveryata.jpg"],
-      ["Производство", "https://yarkilapki.ru/proizvodstvo/", "img/yl-proizvodstvo.jpg"],
-      ["Качество", "https://yarkilapki.ru/kachestvo/", "img/yl-kachestvo.jpg"],
-      ["О компании", "https://yarkilapki.ru/kompaniya/", "img/yl-kompaniya.jpg"],
-    ],
+    img: "img/yl-desk.jpg",
   },
 }
 const order: ProjectId[] = ["disp", "alex", "lapki"]
@@ -115,126 +91,47 @@ function ext(href: string) {
 
 /* ---------- Экран 1: работы ---------- */
 
-type Device = "desk" | "phone"
-
-function Stage({ id }: { id: ProjectId }) {
+function Stage({ id, onOpen }: { id: ProjectId; onOpen: () => void }) {
   const p = projects[id]
-  const [sec, setSec] = useState(0)
-  const [device, setDevice] = useState<Device>("desk")
-  const [live, setLive] = useState(false)
-  const [, href, img] = p.links[sec]
-  useEffect(() => {
-    p.links.forEach(([, , src]) => {
-      new Image().src = src
-    })
-  }, [p])
   const dot = "size-2.5 rounded-full bg-muted-foreground/30"
-  const phone = (
-    <PhoneFrame bar={p.bar}>
-      <img src={p.phone} alt="" className="absolute inset-0 size-full object-cover object-top" />
-    </PhoneFrame>
-  )
   return (
-    <div className="@container flex min-w-0 animate-in flex-col gap-3 duration-500 fade-in">
-      <div className="relative">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-8 rounded-full bg-gradient-to-tr from-indigo-500/25 via-violet-500/20 to-sky-500/25 blur-3xl"
-        />
-        <div className="relative hidden flex-col overflow-hidden rounded-xl border bg-card shadow-2xl sm:flex">
-          <div className="flex h-11 shrink-0 items-center gap-3 border-b px-4">
-            <span className="flex gap-1.5" aria-hidden="true">
-              <span className={dot} />
-              <span className={dot} />
-              <span className={dot} />
-            </span>
-            <a
-              href={p.href}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Открыть ${p.url} в новой вкладке`}
-              className="flex items-center gap-1 rounded-md bg-muted px-3 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {p.url}
-              <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
-            </a>
-            <span className="ml-auto flex items-center gap-2">
-              <ToggleGroup
-                variant="outline"
-                value={[device]}
-                onValueChange={(v) => v.length && setDevice(v[0] as Device)}
-                aria-label="На чём смотреть"
-              >
-                <ToggleGroupItem value="desk" aria-label="Компьютер" className="aria-pressed:bg-foreground/10">
-                  <MonitorIcon />
-                  <span className="@max-[44rem]:hidden">Компьютер</span>
-                </ToggleGroupItem>
-                <ToggleGroupItem value="phone" aria-label="Телефон" className="aria-pressed:bg-foreground/10">
-                  <SmartphoneIcon />
-                  <span className="@max-[44rem]:hidden">Телефон</span>
-                </ToggleGroupItem>
-              </ToggleGroup>
-              <Button onClick={() => setLive(true)} aria-label={`Листать ${p.name} живьём`}>
-                <MousePointerClickIcon data-icon="inline-start" />
-                <span className="@max-[30rem]:hidden">Листать живьём</span>
-              </Button>
-            </span>
-          </div>
-          <div
-            onClick={() => setLive(true)}
-            className={cn("relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
-          >
-            {device === "desk" ? (
-              <img
-                key={img}
-                src={img}
-                alt={`${p.name}: ${p.links[sec][0]}`}
-                className="absolute inset-0 size-full animate-in object-cover object-top duration-500 fade-in"
-              />
-            ) : (
-              <div className="absolute inset-0 flex animate-in items-center justify-center bg-muted duration-500 fade-in">
-                <div className="w-[26%]">{phone}</div>
-              </div>
-            )}
-          </div>
-          <BorderBeam size={260} duration={12} />
+    <div className="relative animate-in duration-500 fade-in">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-8 rounded-full bg-gradient-to-tr from-indigo-500/25 via-violet-500/20 to-sky-500/25 blur-3xl"
+      />
+      <div className="relative hidden flex-col overflow-hidden rounded-xl border bg-card shadow-2xl sm:flex">
+        <div className="grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b px-4">
+          <span className="flex gap-1.5" aria-hidden="true">
+            <span className={dot} />
+            <span className={dot} />
+            <span className={dot} />
+          </span>
+          <span className="w-64 rounded-md bg-muted py-0.5 text-center text-xs text-muted-foreground">{p.url}</span>
         </div>
-        <PhonePreview
-          name={p.name}
-          href={p.href}
-          poster={p.phone}
-          bar={p.bar}
-          trigger={
-            <div className="relative mx-auto w-56 cursor-zoom-in sm:hidden" aria-label={`Полистать ${p.name} на телефоне`}>
-              {phone}
-            </div>
-          }
-        />
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={`Открыть сайт ${p.url}`}
+          className={cn("relative aspect-[16/10] w-full overflow-hidden", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
+        >
+          <img src={p.img} alt={`Сайт ${p.url}`} className="absolute inset-0 size-full object-cover object-top" />
+        </button>
+        <BorderBeam size={260} duration={12} />
       </div>
-      <SitePreview open={live && device === "desk"} onOpenChange={setLive} name={p.name} url={p.url} href={href} poster={img} />
-      <PhonePreview open={live && device === "phone"} onOpenChange={setLive} name={p.name} href={p.href} poster={p.phone} bar={p.bar} />
-      <ToggleGroup
-        variant="outline"
-        spacing={1}
-        value={[String(sec)]}
-        onValueChange={(v) => {
-          if (!v.length) return
-          setSec(Number(v[0]))
-          setDevice("desk")
-        }}
-        className="hidden flex-wrap sm:flex"
-        aria-label="Страницы сайта"
-      >
-        {p.links.map(([label], i) => (
-          <ToggleGroupItem
-            key={label}
-            value={String(i)}
-            className="bg-card/80 in-[.scene]:@max-[54rem]:px-2 in-[.scene]:@max-[54rem]:text-[1rem] aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90"
-          >
-            {label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      <PhonePreview
+        name={p.name}
+        href={p.href}
+        poster={p.phone}
+        bar={p.bar}
+        trigger={
+          <div className="relative mx-auto w-56 cursor-zoom-in sm:hidden" aria-label={`Полистать ${p.name} на телефоне`}>
+            <PhoneFrame bar={p.bar}>
+              <img src={p.phone} alt="" className="absolute inset-0 size-full object-cover object-top" />
+            </PhoneFrame>
+          </div>
+        }
+      />
     </div>
   )
 }
@@ -287,7 +184,7 @@ function Plans() {
               <Card className="relative cursor-pointer gap-5 overflow-hidden bg-card/85 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
                 <span aria-hidden="true" className={cn("pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b to-transparent", t.wash)} />
                 <span aria-hidden="true" className={cn("pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent to-transparent", t.line)} />
-                <CardHeader className="relative gap-3">
+                <CardHeader className="relative flex-1 content-start gap-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className={cn("flex size-11 items-center justify-center rounded-xl", t.badge)}>
                       <p.icon className="size-5" aria-hidden="true" />
@@ -295,7 +192,7 @@ function Plans() {
                     {p.ex && <Badge variant="outline">{"Как " + p.ex[0]}</Badge>}
                   </div>
                   <CardTitle className="text-xl">{p.t}</CardTitle>
-                  <CardDescription className="text-sm">{p.d}</CardDescription>
+                  <CardDescription className="text-sm text-balance">{p.d}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <p className="flex items-baseline gap-1.5 tabular-nums">
@@ -403,6 +300,8 @@ export default function App() {
   useEffect(() => setMain(dark ? "alex" : "disp"), [dark])
   // Работы листаются сами, пока посетитель их не тронул
   const [auto, setAuto] = useState(true)
+  const [live, setLive] = useState(false)
+  const work = projects[main]
   const next = () => setMain((m) => order[(order.indexOf(m) + 1) % order.length])
 
   const goTo = (i: number) => {
@@ -410,6 +309,12 @@ export default function App() {
     if (!el) return
     el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" })
   }
+
+  useEffect(() => {
+    order.forEach((id) => {
+      new Image().src = projects[id].img
+    })
+  }, [])
 
   useEffect(() => {
     const el = track.current
@@ -437,7 +342,7 @@ export default function App() {
   }, [page])
 
   const panel = "h-full w-full shrink-0 snap-start overflow-y-auto"
-  const wrap = "mx-auto w-full max-w-[105rem] px-4 md:px-6 lg:px-16"
+  const wrap = "mx-auto w-full max-w-[100rem] px-4 md:px-6 lg:px-16"
 
   return (
     <div
@@ -455,19 +360,19 @@ export default function App() {
 
       <header className="relative">
         <div className={cn(wrap, "flex h-16 items-center justify-between gap-3")}>
-          <div className="flex flex-1 items-center">
+          <div className="flex items-center gap-8">
             <span className="text-xl font-semibold tracking-tight">imakeit</span>
+            <Tabs value={String(page)} onValueChange={(v) => goTo(Number(v))}>
+              <TabsList variant="line" className="gap-4">
+                {pages.map((p, i) => (
+                  <TabsTrigger key={p} value={String(i)}>
+                    {p}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
           </div>
-          <Tabs value={String(page)} onValueChange={(v) => goTo(Number(v))}>
-            <TabsList>
-              {pages.map((p, i) => (
-                <TabsTrigger key={p} value={String(i)} className="px-3">
-                  {p}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          <div className="hidden flex-1 items-center justify-end gap-5 sm:flex">
+          <div className="hidden items-center gap-5 sm:flex">
             <ThemeSwitch />
             <Button render={ext(TG)}>
               <SendIcon data-icon="inline-start" />
@@ -482,7 +387,7 @@ export default function App() {
         className="relative flex flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
       >
         <section className={panel} aria-label={pages[0]}>
-          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[minmax(29rem,1fr)_minmax(0,63.5rem)] lg:content-center lg:items-center lg:gap-6 lg:py-0 lg:pb-6")}>
+          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[minmax(29rem,1fr)_minmax(0,60rem)] lg:content-center lg:items-center lg:gap-6 lg:py-0 lg:pb-6")}>
             <div className="flex min-w-0 flex-col items-start gap-6 *:animate-in *:duration-700 *:fill-mode-both *:fade-in *:slide-in-from-bottom-3 *:nth-2:delay-75 *:nth-3:delay-150 *:nth-4:delay-200 motion-reduce:*:animate-none">
               <Badge
                 variant="outline"
@@ -511,38 +416,34 @@ export default function App() {
               </div>
             </div>
             <div
-              className="works flex min-w-0 flex-col gap-3"
+              className="works @container flex min-w-0 flex-col gap-4"
               onPointerDownCapture={() => setAuto(false)}
               onKeyDownCapture={() => setAuto(false)}
             >
-              <Tabs value={main} onValueChange={(v) => setMain(v as ProjectId)}>
-                <TabsList className="grid w-full grid-cols-3 gap-1 rounded-xl p-1 group-data-horizontal/tabs:h-auto">
-                  {order.map((id) => {
-                    const w = projects[id]
-                    return (
-                      <TabsTrigger key={id} value={id} className="h-auto justify-start gap-3 overflow-hidden rounded-lg p-2 text-left sm:p-1.5">
-                        <img
-                          src={w.links[0][2]}
-                          alt=""
-                          className="hidden h-10 w-14 shrink-0 rounded-md object-cover object-top sm:block"
-                        />
-                        <span className="flex min-w-0 flex-col">
-                          <span className="truncate">{w.tab}</span>
-                          <span className="truncate text-xs font-normal text-muted-foreground">{w.url}</span>
-                        </span>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Tabs value={main} onValueChange={(v) => setMain(v as ProjectId)} className="w-full sm:w-auto">
+                  <TabsList className="w-full p-1 group-data-horizontal/tabs:h-10 sm:w-fit">
+                    {order.map((id) => (
+                      <TabsTrigger key={id} value={id} className="overflow-hidden px-4">
+                        {projects[id].tab}
                         {auto && id === main && (
                           <span aria-hidden="true" className="work-timer absolute inset-x-0 bottom-0 h-0.5 bg-foreground/50" onAnimationEnd={next} />
                         )}
                       </TabsTrigger>
-                    )
-                  })}
-                </TabsList>
-              </Tabs>
+                    ))}
+                  </TabsList>
+                </Tabs>
+                <Button variant="outline" size="lg" className="hidden h-10 px-4 sm:inline-flex @max-[30rem]:hidden" onClick={() => setLive(true)}>
+                  <Maximize2Icon data-icon="inline-start" />
+                  Открыть сайт
+                </Button>
+              </div>
               <p className="flex items-center gap-2 text-sm text-muted-foreground sm:hidden">
                 <MousePointerClickIcon className="size-4" aria-hidden="true" />
                 Сайт и телефон живые - нажмите и листайте
               </p>
-              <Stage key={main} id={main} />
+              <Stage key={main} id={main} onOpen={() => setLive(true)} />
+              <SitePreview open={live} onOpenChange={setLive} name={work.name} url={work.url} href={work.href} poster={work.img} />
             </div>
           </div>
         </section>
