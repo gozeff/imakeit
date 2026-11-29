@@ -193,6 +193,13 @@
   90% { transform: translateY(0); }
 }
 .animate-nudge { animation: nudge 3.2s ease-in-out infinite; }
+@keyframes work-timer {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.work-timer { transform-origin: left; animation: work-timer 7s linear forwards; }
+.works:hover .work-timer { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .animate-nudge { animation: none; }
+  .work-timer { display: none; }
 }

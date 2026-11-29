@@ -22,15 +22,17 @@ import { InputGroup, InputGroupInput } from "@/components/ui/input-group"
 import { LEGAL, PhoneFrame, PhonePreview, PlanDialog, SitePreview } from "@/components/previews"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
 
 const TG = "https://t.me/BarniSolo"
 const AURORA = ["#6366f1", "#8b5cf6", "#0ea5e9", "#6366f1"]
+const AURORA_PRICE = ["#0ea5e9", "#06b6d4", "#10b981", "#0ea5e9"]
 const tones = {
-  indigo: { chip: "bg-indigo-500/15 text-indigo-600 ring-indigo-500/30 dark:text-indigo-300", wash: "from-indigo-500/25", line: "via-indigo-400/80", badge: "bg-indigo-500 text-white" },
-  violet: { chip: "bg-violet-500/15 text-violet-600 ring-violet-500/30 dark:text-violet-300", wash: "from-violet-500/25", line: "via-violet-400/80", badge: "bg-violet-500 text-white" },
-  sky: { chip: "bg-sky-500/15 text-sky-600 ring-sky-500/30 dark:text-sky-300", wash: "from-sky-500/25", line: "via-sky-400/80", badge: "bg-sky-500 text-white" },
-  emerald: { chip: "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30 dark:text-emerald-300", wash: "from-emerald-500/25", line: "via-emerald-400/80", badge: "bg-emerald-500 text-white" },
+  sky: { chip: "bg-sky-500/15 text-sky-600 ring-sky-500/30 dark:text-sky-300", wash: "from-sky-500/20", line: "via-sky-400/80", badge: "bg-sky-500 text-white" },
+  cyan: { chip: "bg-cyan-500/15 text-cyan-600 ring-cyan-500/30 dark:text-cyan-300", wash: "from-cyan-500/20", line: "via-cyan-400/80", badge: "bg-cyan-500 text-white" },
+  teal: { chip: "bg-teal-500/15 text-teal-600 ring-teal-500/30 dark:text-teal-300", wash: "from-teal-500/20", line: "via-teal-400/80", badge: "bg-teal-500 text-white" },
+  emerald: { chip: "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30 dark:text-emerald-300", wash: "from-emerald-500/20", line: "via-emerald-400/80", badge: "bg-emerald-500 text-white" },
 } as const
 
 type ProjectId = "disp" | "alex" | "lapki"
@@ -149,7 +151,7 @@ function Stage({ id }: { id: ProjectId }) {
             poster={img}
             trigger={
               <div
-                className={cn("relative aspect-[4/3] cursor-zoom-in overflow-hidden", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
+                className={cn("relative aspect-[6/5] cursor-zoom-in overflow-hidden", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
                 aria-label={`Открыть ${p.name} живьём`}
               >
                 <img
@@ -158,6 +160,10 @@ function Stage({ id }: { id: ProjectId }) {
                   alt={`${p.name}: ${p.links[sec][0]}`}
                   className="absolute inset-x-0 top-0 h-auto w-full animate-in duration-500 fade-in"
                 />
+                <Badge variant="secondary" className="absolute bottom-3 left-3 h-7 gap-1.5 rounded-full px-3 text-sm shadow-lg">
+                  <MousePointerClickIcon data-icon="inline-start" />
+                  Сайт и телефон живые - нажмите и листайте
+                </Badge>
               </div>
             }
           />
@@ -180,20 +186,25 @@ function Stage({ id }: { id: ProjectId }) {
           }
         />
       </div>
-      <div className="hidden items-center gap-0.5 overflow-x-auto [scrollbar-width:none] sm:flex">
+      <ToggleGroup
+        variant="outline"
+        size="sm"
+        spacing={1}
+        value={[String(sec)]}
+        onValueChange={(v) => v.length && setSec(Number(v[0]))}
+        className="hidden flex-wrap sm:flex"
+        aria-label="Страницы сайта"
+      >
         {p.links.map(([label], i) => (
-          <Button
+          <ToggleGroupItem
             key={label}
-            variant={i === sec ? "secondary" : "ghost"}
-            size="sm"
-            className={cn("shrink-0", i !== sec && "text-muted-foreground")}
-            aria-pressed={i === sec}
-            onClick={() => setSec(i)}
+            value={String(i)}
+            className="bg-card/80 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90"
           >
             {label}
-          </Button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </div>
   )
 }
@@ -202,22 +213,22 @@ function Stage({ id }: { id: ProjectId }) {
 
 const plans = [
   {
-    t: "Визитка", price: "от 15 000", d: "Одна страница с контактами", ex: null,
-    icon: PencilRulerIcon, tone: "indigo",
+    t: "Визитка", price: "от 25 000", d: "Одна страница с контактами", ex: null,
+    icon: PencilRulerIcon, tone: "sky",
     b: ["Кнопки звонка и Telegram", "Форма заявки на странице", "Светлая и тёмная тема"],
     more: ["Одна красивая страница о вас и вашем деле", "Кнопки Telegram и телефона", "Форма заявки - заявки приходят в Telegram", "Версия для телефона", "Светлая и тёмная тема", "Свой домен с https, хостинг бесплатно"],
     need: ["Рассказ о деле: что делаете и для кого", "Логотип и фото, если есть", "Домен - поможем выбрать и подключить"],
   },
   {
     t: "Сайт продукта", price: "от 60 000", d: "Экраны листаются, как презентация", ex: ["restdisp.ru", "https://restdisp.ru", "img/rd-home.jpg"],
-    icon: LayersIcon, tone: "violet",
+    icon: LayersIcon, tone: "cyan",
     b: ["Экраны с вкладками", "Расчёт по цифрам клиента", "Примеры, сравнение, тарифы"],
     more: ["Несколько экранов, каждый со своей мыслью", "Вкладки сверху, «Назад» и «Дальше» снизу", "Расчёт выгоды прямо на странице - по цифрам клиента", "Примеры, сравнение, тарифы", "Отдельная вёрстка для телефона", "Заявки в Telegram, свой домен с https"],
     need: ["Рассказ о продукте и кому он нужен", "Цифры для расчёта и тарифы", "Домен - поможем выбрать и подключить"],
   },
   {
     t: "Витрина из канала", price: "от 40 000", d: "Пост в канале сам становится карточкой", ex: ["alex-cars.ru", "https://alex-cars.ru", "img/alex-desk.jpg"],
-    icon: SendIcon, tone: "sky",
+    icon: SendIcon, tone: "teal",
     b: ["Каталог из постов канала", "Новый пост на сайте за минуты", "Подбор по цене и параметрам"],
     more: ["Каталог собирается из постов канала сам", "Новый пост на сайте через пару минут", "Подбор по цене и параметрам", "Заявки с сайта сразу в Telegram", "Все заявки в Excel одной кнопкой", "Версия для телефона, свой домен с https"],
     need: ["Ссылка на открытый Telegram-канал", "Добавить нашего бота в канал администратором", "Домен - поможем выбрать и подключить"],
@@ -243,10 +254,12 @@ function Plans() {
             tone={t}
             icon={p.icon}
             trigger={
-              <Card className="cursor-pointer gap-5 bg-card/85 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-                <CardHeader className="gap-3">
+              <Card className="relative cursor-pointer gap-5 overflow-hidden bg-card/85 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                <span aria-hidden="true" className={cn("pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b to-transparent", t.wash)} />
+                <span aria-hidden="true" className={cn("pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent to-transparent", t.line)} />
+                <CardHeader className="relative gap-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className={cn("flex size-10 items-center justify-center rounded-lg ring-1", t.chip)}>
+                    <span className={cn("flex size-11 items-center justify-center rounded-xl", t.badge)}>
                       <p.icon className="size-5" aria-hidden="true" />
                     </span>
                     {p.ex && <Badge variant="outline">{"Как " + p.ex[0]}</Badge>}
@@ -257,7 +270,7 @@ function Plans() {
                 <CardContent>
                   <p className="flex items-baseline gap-1.5 tabular-nums">
                     <span className="text-sm text-muted-foreground">от</span>
-                    <span className="text-3xl font-semibold tracking-tight">{p.price.replace(/^от\s/, "")} ₽</span>
+                    <span className="text-4xl font-semibold tracking-tight">{p.price.replace(/^от\s/, "")} ₽</span>
                   </p>
                 </CardContent>
                 <CardFooter className="justify-between text-sm font-medium">
@@ -297,7 +310,7 @@ function Steps() {
 function Ask() {
   return (
     <form
-      className="flex flex-col gap-3 rounded-xl border bg-card/85 p-4 backdrop-blur-md lg:flex-row lg:items-center lg:gap-4 lg:p-5"
+      className="relative flex flex-col gap-3 overflow-hidden rounded-xl border bg-card/85 p-4 backdrop-blur-md lg:flex-row lg:items-center lg:gap-4 lg:p-5"
       onSubmit={(e) => {
         e.preventDefault()
         const link = new FormData(e.currentTarget).get("channel")?.toString().trim()
@@ -315,6 +328,7 @@ function Ask() {
         <SendIcon data-icon="inline-start" />
         Отправить в Telegram
       </Button>
+      <BorderBeam size={220} duration={10} colorFrom="#0ea5e9" colorTo="#10b981" />
     </form>
   )
 }
@@ -357,6 +371,9 @@ export default function App() {
   // Первым показываем сайт в тон теме: на тёмной Алекс Авто, на светлой Диспетчер
   const [main, setMain] = useState<ProjectId>(dark ? "alex" : "disp")
   useEffect(() => setMain(dark ? "alex" : "disp"), [dark])
+  // Работы листаются сами, пока посетитель их не тронул
+  const [auto, setAuto] = useState(true)
+  const next = () => setMain((m) => order[(order.indexOf(m) + 1) % order.length])
 
   const goTo = (i: number) => {
     const el = track.current
@@ -398,9 +415,9 @@ export default function App() {
       style={scene ? { zoom: scene.k, width: scene.w, height: scene.h } : undefined}
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-40 -left-40 size-[36rem] rounded-full bg-indigo-500/10 blur-3xl light:bg-indigo-500/20" />
-        <div className="absolute top-1/4 -right-20 size-[40rem] rounded-full bg-violet-500/15 blur-3xl light:bg-sky-500/20" />
-        <div className="absolute -bottom-48 left-1/3 size-[30rem] rounded-full bg-sky-500/10 blur-3xl light:bg-violet-500/20" />
+        <div className={cn("absolute -top-40 -left-40 size-[36rem] rounded-full blur-3xl transition-colors duration-700", page ? "bg-sky-500/10 light:bg-sky-500/20" : "bg-indigo-500/10 light:bg-indigo-500/20")} />
+        <div className={cn("absolute top-1/4 -right-20 size-[40rem] rounded-full blur-3xl transition-colors duration-700", page ? "bg-teal-500/15 light:bg-teal-500/20" : "bg-violet-500/15 light:bg-sky-500/20")} />
+        <div className={cn("absolute -bottom-48 left-1/3 size-[30rem] rounded-full blur-3xl transition-colors duration-700", page ? "bg-emerald-500/10 light:bg-emerald-500/20" : "bg-sky-500/10 light:bg-violet-500/20")} />
         <DotPattern
           className={cn("text-muted-foreground/20", "[mask-image:radial-gradient(70%_60%_at_50%_40%,white,transparent)]")}
         />
@@ -435,11 +452,16 @@ export default function App() {
         className="relative flex flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
       >
         <section className={panel} aria-label={pages[0]}>
-          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[38rem_minmax(0,1fr)] lg:content-center lg:items-center lg:gap-14 lg:py-0 lg:pb-6")}>
+          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[38rem_minmax(0,1fr)] lg:content-center lg:items-center lg:gap-10 lg:py-0 lg:pb-6")}>
             <div className="flex min-w-0 flex-col items-start gap-6 *:animate-in *:duration-700 *:fill-mode-both *:fade-in *:slide-in-from-bottom-3 *:nth-2:delay-75 *:nth-3:delay-150 *:nth-4:delay-200 motion-reduce:*:animate-none">
-              <Badge variant="outline" className="h-7 gap-2 rounded-full bg-card/60 px-3 text-sm backdrop-blur-md">
+              <Badge
+                variant="outline"
+                className="h-8 gap-2 rounded-full bg-card/60 px-3 text-sm backdrop-blur-md transition-colors hover:bg-accent"
+                render={<button type="button" onClick={() => goTo(1)} />}
+              >
                 <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
                 Демо бесплатно, оплата после
+                <ArrowRightIcon data-icon="inline-end" />
               </Badge>
               <h1 className="text-[2.5rem] leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl lg:text-[4.25rem]">
                 Делаю красивые сайты <AuroraText colors={AURORA}>по канонам</AuroraText>
@@ -458,22 +480,38 @@ export default function App() {
                 </Button>
               </div>
             </div>
-            <div className="flex min-w-0 flex-col gap-4">
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <Tabs value={main} onValueChange={(v) => setMain(v as ProjectId)}>
-                  <TabsList>
-                    {order.map((id) => (
-                      <TabsTrigger key={id} value={id} className="px-3">
-                        {projects[id].tab}
+            <div
+              className="works flex min-w-0 flex-col gap-4"
+              onPointerDownCapture={() => setAuto(false)}
+              onKeyDownCapture={() => setAuto(false)}
+            >
+              <Tabs value={main} onValueChange={(v) => setMain(v as ProjectId)}>
+                <TabsList className="grid w-full grid-cols-3 gap-1 rounded-xl p-1 group-data-horizontal/tabs:h-auto">
+                  {order.map((id) => {
+                    const w = projects[id]
+                    return (
+                      <TabsTrigger key={id} value={id} className="h-auto justify-start gap-3 overflow-hidden rounded-lg p-2 text-left sm:p-1.5">
+                        <img
+                          src={w.links[0][2]}
+                          alt=""
+                          className="hidden h-10 w-14 shrink-0 rounded-md object-cover object-top sm:block"
+                        />
+                        <span className="flex min-w-0 flex-col">
+                          <span className="truncate">{w.tab}</span>
+                          <span className="truncate text-xs font-normal text-muted-foreground">{w.url}</span>
+                        </span>
+                        {auto && id === main && (
+                          <span aria-hidden="true" className="work-timer absolute inset-x-0 bottom-0 h-0.5 bg-foreground/50" onAnimationEnd={next} />
+                        )}
                       </TabsTrigger>
-                    ))}
-                  </TabsList>
-                </Tabs>
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <MousePointerClickIcon className="size-4" aria-hidden="true" />
-                  Сайт и телефон живые - нажмите и листайте
-                </p>
-              </div>
+                    )
+                  })}
+                </TabsList>
+              </Tabs>
+              <p className="flex items-center gap-2 text-sm text-muted-foreground sm:hidden">
+                <MousePointerClickIcon className="size-4" aria-hidden="true" />
+                Сайт и телефон живые - нажмите и листайте
+              </p>
               <Stage key={main} id={main} />
             </div>
           </div>
@@ -482,10 +520,10 @@ export default function App() {
         <section className={panel} aria-label={pages[1]}>
           <div className={cn(wrap, "flex flex-col gap-8 py-6 lg:h-full lg:justify-center lg:gap-10 lg:py-0 lg:pb-10")}>
             <h2 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance lg:text-6xl">
-              Сначала сайт, <AuroraText colors={AURORA}>потом оплата</AuroraText>
+              Сначала сайт, <AuroraText colors={AURORA_PRICE}>потом оплата</AuroraText>
             </h2>
-            <Plans />
             <Steps />
+            <Plans />
             <Ask />
             <p className="text-xs text-muted-foreground">Исполнитель: {LEGAL}</p>
           </div>
