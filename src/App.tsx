@@ -158,10 +158,16 @@ function Stage({ id, onOpen }: { id: ProjectId; onOpen: (shot?: Shot) => void })
           <li key={t}>
             <Badge
               variant="outline"
-              className="h-8 gap-1.5 bg-card/60 px-3 text-sm backdrop-blur-md transition-colors hover:bg-accent"
+              className="group/tag h-8 gap-1.5 bg-card/60 px-3 text-sm backdrop-blur-md transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
               render={<button type="button" onClick={() => onOpen({ href, img })} />}
             >
-              {t}
+              {/* под курсором название сменяется словом «Посмотреть», ширина метки та же */}
+              <span className="grid">
+                <span className="col-start-1 row-start-1 transition-opacity group-hover/tag:opacity-0">{t}</span>
+                <span aria-hidden="true" className="col-start-1 row-start-1 text-center opacity-0 transition-opacity group-hover/tag:opacity-100">
+                  Посмотреть
+                </span>
+              </span>
               <ArrowRightIcon data-icon="inline-end" />
             </Badge>
           </li>
