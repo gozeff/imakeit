@@ -38,7 +38,7 @@ type ProjectId = "disp" | "alex" | "lapki"
 
 const projects: Record<
   ProjectId,
-  { tab: string; name: string; url: string; href: string; img: string; phone: string; bar: "light" | "dark"; tags: string[] }
+  { tab: string; name: string; url: string; href: string; img: string; phone: string; bar: "light" | "dark"; tags: [string, string, string][] }
 > = {
   disp: {
     tab: "Диспетчер",
@@ -48,7 +48,11 @@ const projects: Record<
     phone: "img/disp-phone.jpg",
     bar: "light",
     img: "img/rd-home.jpg",
-    tags: ["Расчёт экономии", "Веб-панель со звонком", "Мини-игры: бронь и баллы"],
+    tags: [
+      ["Расчёт экономии", "https://restdisp.ru/#calc", "img/rd-calc.jpg"],
+      ["Веб-панель со звонком", "https://restdisp.ru/#panel", "img/rd-panel.jpg"],
+      ["Мини-игры: бронь и баллы", "https://restdisp.ru/#more", "img/rd-more.jpg"],
+    ],
   },
   alex: {
     tab: "Алекс Авто",
@@ -58,7 +62,11 @@ const projects: Record<
     phone: "img/alex-phone.jpg",
     bar: "dark",
     img: "img/alex-desk.jpg",
-    tags: ["Каталог из Telegram-канала", "Подбор по цене", "Заявки в Telegram и Excel"],
+    tags: [
+      ["Каталог из Telegram-канала", "https://alex-cars.ru/#/catalog", "img/al-catalog.jpg"],
+      ["Подбор по цене", "https://alex-cars.ru/", "img/alex-desk.jpg"],
+      ["Заявки в Telegram и Excel", "https://alex-cars.ru/#/#contacts", "img/al-contacts.jpg"],
+    ],
   },
   lapki: {
     tab: "Ярки Лапки",
@@ -68,7 +76,11 @@ const projects: Record<
     phone: "img/yl-phone.jpg",
     bar: "light",
     img: "img/yl-desk.jpg",
-    tags: ["Посадочные страницы под поиск", "Отдельный оптовый раздел", "Кнопки Ozon и Wildberries"],
+    tags: [
+      ["Посадочные страницы", "https://yarkilapki.ru/polotence-s-kapyushonom", "img/yl-landing.jpg"],
+      ["Отдельный оптовый раздел", "https://opt.yarkilapki.ru/mochalki-optom", "img/yl-opt.jpg"],
+      ["Кнопки Ozon и Wildberries", "https://yarkilapki.ru/", "img/yl-desk.jpg"],
+    ],
   },
 }
 const order: ProjectId[] = ["disp", "alex", "lapki"]
@@ -94,7 +106,9 @@ function ext(href: string) {
 
 /* ---------- Экран 1: работы ---------- */
 
-function Stage({ id, onOpen }: { id: ProjectId; onOpen: () => void }) {
+type Shot = { href: string; img: string }
+
+function Stage({ id, onOpen }: { id: ProjectId; onOpen: (shot?: Shot) => void }) {
   const p = projects[id]
   const dot = "size-2.5 rounded-full bg-muted-foreground/30"
   return (
@@ -115,7 +129,7 @@ function Stage({ id, onOpen }: { id: ProjectId; onOpen: () => void }) {
           </div>
           <button
             type="button"
-            onClick={onOpen}
+            onClick={() => onOpen()}
             aria-label={`Открыть сайт ${p.url}`}
             className={cn("relative aspect-[16/10] w-full overflow-hidden", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
           >
@@ -138,10 +152,15 @@ function Stage({ id, onOpen }: { id: ProjectId; onOpen: () => void }) {
         />
       </div>
       <ul className="flex flex-wrap justify-center gap-2 sm:justify-start" aria-label={`Что есть на сайте ${p.url}`}>
-        {p.tags.map((t) => (
+        {p.tags.map(([t, href, img]) => (
           <li key={t}>
-            <Badge variant="secondary" className="h-7 px-3">
+            <Badge
+              variant="outline"
+              className="h-8 gap-1.5 bg-card/60 px-3 text-sm backdrop-blur-md transition-colors hover:bg-accent"
+              render={<button type="button" onClick={() => onOpen({ href, img })} />}
+            >
               {t}
+              <ArrowRightIcon data-icon="inline-end" />
             </Badge>
           </li>
         ))}
@@ -314,7 +333,13 @@ export default function App() {
   useEffect(() => setMain(dark ? "alex" : "disp"), [dark])
   // Работы листаются сами, пока посетитель их не тронул
   const [auto, setAuto] = useState(true)
-  const [live, setLive] = useState(false)
+  // Что открыто: окно с сайтом на компьютере, телефон на телефоне; shot - страница, если нажали на метку
+  const [live, setLive] = useState<"desk" | "phone" | null>(null)
+  const [shot, setShot] = useState<Shot>()
+  const open = (s?: Shot) => {
+    setShot(s)
+    setLive(scene || window.matchMedia("(width >= 40rem)").matches ? "desk" : "phone")
+  }
   const work = projects[main]
   const next = () => setMain((m) => order[(order.indexOf(m) + 1) % order.length])
 
@@ -447,7 +472,7 @@ export default function App() {
                     ))}
                   </TabsList>
                 </Tabs>
-                <Button variant="outline" size="lg" className="hidden h-10 px-4 sm:inline-flex @max-[30rem]:hidden" onClick={() => setLive(true)}>
+                <Button variant="outline" size="lg" className="hidden h-10 px-4 sm:inline-flex @max-[30rem]:hidden" onClick={() => open()}>
                   <Maximize2Icon data-icon="inline-start" />
                   Открыть сайт
                 </Button>
@@ -456,8 +481,23 @@ export default function App() {
                 <MousePointerClickIcon className="size-4" aria-hidden="true" />
                 Сайт и телефон живые - нажмите и листайте
               </p>
-              <Stage key={main} id={main} onOpen={() => setLive(true)} />
-              <SitePreview open={live} onOpenChange={setLive} name={work.name} url={work.url} href={work.href} poster={work.img} />
+              <Stage key={main} id={main} onOpen={open} />
+              <SitePreview
+                open={live === "desk"}
+                onOpenChange={(o) => setLive(o ? "desk" : null)}
+                name={work.name}
+                url={work.url}
+                href={shot?.href ?? work.href}
+                poster={shot?.img ?? work.img}
+              />
+              <PhonePreview
+                open={live === "phone"}
+                onOpenChange={(o) => setLive(o ? "phone" : null)}
+                name={work.name}
+                href={shot?.href ?? work.href}
+                poster={work.phone}
+                bar={work.bar}
+              />
             </div>
           </div>
         </section>
