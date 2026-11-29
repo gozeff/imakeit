@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
-import { ArrowUpRightIcon, BatteryFullIcon, CheckIcon, Maximize2Icon, Minimize2Icon, MousePointerClickIcon, SendIcon, SignalIcon, WifiIcon } from "lucide-react"
+import { ArrowUpRightIcon, BatteryFullIcon, CheckIcon, Maximize2Icon, Minimize2Icon, MousePointerClickIcon, SendIcon, SignalIcon, WifiIcon, XIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -231,9 +232,15 @@ export function PhonePreview({
         <PhoneFrame bar={bar} style={{ width: "min(22rem, calc((100svh - 6rem) * 0.4754))" }}>
           <ScaledFrame fill src={href} w={390} h={844} title={`${name} на телефоне`} poster={poster} />
         </PhoneFrame>
-        <Badge variant="secondary" className="rounded-full">
-          Живой сайт - можно смотреть, кликать и листать
-        </Badge>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Badge variant="secondary" className="rounded-full">
+            Живой сайт - можно смотреть, кликать и листать
+          </Badge>
+          <DialogClose render={<Button variant="secondary" size="sm" />}>
+            <XIcon data-icon="inline-start" />
+            Закрыть
+          </DialogClose>
+        </div>
       </DialogContent>
     </Dialog>
   )

@@ -37,9 +37,10 @@ type ProjectId = "disp" | "alex" | "lapki"
 
 const projects: Record<
   ProjectId,
-  { name: string; url: string; href: string; phone: string; bar: "light" | "dark"; links: [string, string, string][] }
+  { tab: string; name: string; url: string; href: string; phone: string; bar: "light" | "dark"; links: [string, string, string][] }
 > = {
   disp: {
+    tab: "Диспетчер",
     name: "Голосовой диспетчер",
     url: "restdisp.ru",
     href: "https://restdisp.ru",
@@ -57,6 +58,7 @@ const projects: Record<
     ],
   },
   alex: {
+    tab: "Алекс Авто",
     name: "Алекс Авто",
     url: "alex-cars.ru",
     href: "https://alex-cars.ru",
@@ -71,6 +73,7 @@ const projects: Record<
     ],
   },
   lapki: {
+    tab: "Ярки Лапки",
     name: "Ярки Лапки",
     url: "yarkilapki.ru",
     href: "https://yarkilapki.ru",
@@ -108,50 +111,6 @@ function ext(href: string) {
 
 /* ---------- Экран 1: работы ---------- */
 
-function Works({ main, onPick }: { main: ProjectId; onPick: (id: ProjectId) => void }) {
-  return (
-    <div role="radiogroup" aria-label="Работы" className="flex flex-col gap-1.5">
-      {order.map((id) => {
-        const p = projects[id]
-        const on = id === main
-        return (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            onClick={() => onPick(id)}
-            className={cn(
-              "group/work flex items-center gap-4 rounded-xl p-2 pr-4 text-left ring-1 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              on ? "bg-card/85 shadow-lg ring-foreground/15 backdrop-blur-md" : "ring-transparent hover:bg-muted/60"
-            )}
-          >
-            <span
-              className={cn(
-                "relative aspect-[16/10] w-20 shrink-0 overflow-hidden rounded-md border",
-                p.bar === "dark" ? "bg-neutral-950" : "bg-white"
-              )}
-            >
-              <img src={p.links[0][2]} alt="" className="absolute inset-x-0 top-0 h-auto w-full" />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-base leading-tight font-medium">{p.name}</span>
-              <span className="text-sm text-muted-foreground">{p.url}</span>
-            </span>
-            <ArrowRightIcon
-              className={cn(
-                "size-4 shrink-0 transition-all",
-                on ? "text-foreground" : "text-muted-foreground/50 group-hover/work:translate-x-0.5 group-hover/work:text-foreground"
-              )}
-              aria-hidden="true"
-            />
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-
 function Stage({ id }: { id: ProjectId }) {
   const p = projects[id]
   const [sec, setSec] = useState(0)
@@ -163,13 +122,13 @@ function Stage({ id }: { id: ProjectId }) {
   }, [p])
   const dot = "size-2.5 rounded-full bg-muted-foreground/30"
   return (
-    <div id="work-main" className="flex min-w-0 animate-in flex-col gap-4 duration-500 fade-in">
-      <div className="relative flex flex-col gap-6">
+    <div className="flex min-w-0 animate-in flex-col gap-4 duration-500 fade-in">
+      <div className="relative">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-8 rounded-full bg-gradient-to-tr from-indigo-500/25 via-violet-500/20 to-sky-500/25 blur-3xl"
         />
-        <div className="relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-2xl lg:mr-14">
+        <div className="relative hidden flex-col overflow-hidden rounded-xl border bg-card shadow-2xl sm:mr-24 sm:flex">
           <div className="flex h-10 shrink-0 items-center border-b px-4">
             <span className="flex flex-1 gap-1.5" aria-hidden="true">
               <span className={dot} />
@@ -183,20 +142,6 @@ function Stage({ id }: { id: ProjectId }) {
               </Button>
             </span>
           </div>
-          <div className="flex h-10 shrink-0 items-center gap-0.5 overflow-x-auto border-b px-2 [scrollbar-width:none]">
-            {p.links.map(([label], i) => (
-              <Button
-                key={label}
-                variant={i === sec ? "secondary" : "ghost"}
-                size="sm"
-                className={cn("shrink-0", i !== sec && "text-muted-foreground")}
-                aria-pressed={i === sec}
-                onClick={() => setSec(i)}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
           <SitePreview
             name={p.name}
             url={p.url}
@@ -204,7 +149,7 @@ function Stage({ id }: { id: ProjectId }) {
             poster={img}
             trigger={
               <div
-                className={cn("relative aspect-[16/10] cursor-zoom-in overflow-hidden", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
+                className={cn("relative aspect-[4/3] cursor-zoom-in overflow-hidden", p.bar === "dark" ? "bg-neutral-950" : "bg-white")}
                 aria-label={`Открыть ${p.name} живьём`}
               >
                 <img
@@ -225,7 +170,7 @@ function Stage({ id }: { id: ProjectId }) {
           bar={p.bar}
           trigger={
             <div
-              className="mx-auto w-48 cursor-zoom-in transition-transform duration-500 ease-out hover:-translate-y-2 motion-reduce:transition-none lg:absolute lg:right-0 lg:-bottom-14 lg:w-44"
+              className="relative mx-auto w-56 cursor-zoom-in transition-transform duration-500 ease-out hover:-translate-y-2 motion-reduce:transition-none sm:absolute sm:right-0 sm:bottom-6 sm:w-44"
               aria-label={`Полистать ${p.name} на телефоне`}
             >
               <PhoneFrame bar={p.bar}>
@@ -235,10 +180,20 @@ function Stage({ id }: { id: ProjectId }) {
           }
         />
       </div>
-      <p className="flex items-center gap-2 px-1 text-sm text-muted-foreground max-lg:justify-center lg:pr-48">
-        <MousePointerClickIcon className="size-4" aria-hidden="true" />
-        Сайт и телефон живые - нажмите и листайте
-      </p>
+      <div className="hidden items-center gap-0.5 overflow-x-auto [scrollbar-width:none] sm:flex">
+        {p.links.map(([label], i) => (
+          <Button
+            key={label}
+            variant={i === sec ? "secondary" : "ghost"}
+            size="sm"
+            className={cn("shrink-0", i !== sec && "text-muted-foreground")}
+            aria-pressed={i === sec}
+            onClick={() => setSec(i)}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -288,43 +243,29 @@ function Plans() {
             tone={t}
             icon={p.icon}
             trigger={
-              <Card className="relative cursor-pointer gap-5 overflow-visible bg-card/85 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-                <span
-                  aria-hidden="true"
-                  className={cn("pointer-events-none absolute inset-0 rounded-[inherit] bg-radial-[at_0%_0%] to-transparent to-65%", t.wash)}
-                />
-                <span
-                  aria-hidden="true"
-                  className={cn("pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent to-transparent", t.line)}
-                />
-                {p.ex && (
-                  <Badge className={cn("absolute -top-2.5 right-4 z-10 rounded-full shadow-md", t.badge)}>
-                    {"Как " + p.ex[0]}
-                  </Badge>
-                )}
-                <CardHeader className="relative gap-3">
-                  <span className={cn("flex size-10 items-center justify-center rounded-lg ring-1", t.chip)}>
-                    <p.icon className="size-5" aria-hidden="true" />
-                  </span>
+              <Card className="cursor-pointer gap-5 bg-card/85 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                <CardHeader className="gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={cn("flex size-10 items-center justify-center rounded-lg ring-1", t.chip)}>
+                      <p.icon className="size-5" aria-hidden="true" />
+                    </span>
+                    {p.ex && <Badge variant="outline">{"Как " + p.ex[0]}</Badge>}
+                  </div>
                   <CardTitle className="text-xl">{p.t}</CardTitle>
                   <CardDescription className="text-sm">{p.d}</CardDescription>
                 </CardHeader>
-                <CardContent className="relative">
+                <CardContent>
                   <p className="flex items-baseline gap-1.5 tabular-nums">
                     <span className="text-sm text-muted-foreground">от</span>
                     <span className="text-3xl font-semibold tracking-tight">{p.price.replace(/^от\s/, "")} ₽</span>
                   </p>
                 </CardContent>
-                <CardFooter className="relative justify-between text-sm font-medium">
+                <CardFooter className="justify-between text-sm font-medium">
                   Подробнее и заявка
-                  <span
-                    className={cn(
-                      "flex size-7 items-center justify-center rounded-full ring-1 transition-transform group-hover/card:translate-x-1",
-                      t.chip
-                    )}
-                  >
-                    <ArrowRightIcon className="size-4" aria-hidden="true" />
-                  </span>
+                  <ArrowRightIcon
+                    className="size-4 text-muted-foreground transition-transform group-hover/card:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </CardFooter>
               </Card>
             }
@@ -356,7 +297,7 @@ function Steps() {
 function Ask() {
   return (
     <form
-      className="flex flex-col gap-3 rounded-xl bg-gradient-to-r from-indigo-500/20 via-violet-500/15 to-sky-500/20 p-4 ring-1 ring-foreground/10 lg:flex-row lg:items-center lg:gap-4 lg:p-5"
+      className="flex flex-col gap-3 rounded-xl border bg-card/85 p-4 backdrop-blur-md lg:flex-row lg:items-center lg:gap-4 lg:p-5"
       onSubmit={(e) => {
         e.preventDefault()
         const link = new FormData(e.currentTarget).get("channel")?.toString().trim()
@@ -416,19 +357,6 @@ export default function App() {
   // Первым показываем сайт в тон теме: на тёмной Алекс Авто, на светлой Диспетчер
   const [main, setMain] = useState<ProjectId>(dark ? "alex" : "disp")
   useEffect(() => setMain(dark ? "alex" : "disp"), [dark])
-
-  // На телефоне после выбора работы поднимаем экран к её снимку
-  const pick = (id: ProjectId) => {
-    setMain(id)
-    if (scene) return
-    setTimeout(() => {
-      const el = document.getElementById("work-main")
-      const box = el?.closest("section")
-      if (!el || !box) return
-      const gap = el.getBoundingClientRect().top - box.getBoundingClientRect().top
-      box.scrollTo({ top: box.scrollTop + gap - 16, behavior: "smooth" })
-    }, 50)
-  }
 
   const goTo = (i: number) => {
     const el = track.current
@@ -507,8 +435,8 @@ export default function App() {
         className="relative flex flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
       >
         <section className={panel} aria-label={pages[0]}>
-          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[5fr_7fr] lg:content-center lg:items-start lg:gap-14 lg:py-0 lg:pb-6")}>
-            <div className="flex min-w-0 flex-col items-start gap-6 *:animate-in *:duration-700 *:fill-mode-both *:fade-in *:slide-in-from-bottom-3 *:nth-2:delay-75 *:nth-3:delay-150 *:nth-4:delay-200 *:nth-5:delay-300 motion-reduce:*:animate-none">
+          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-6 lg:h-full lg:grid-cols-[38rem_minmax(0,1fr)] lg:content-center lg:items-center lg:gap-14 lg:py-0 lg:pb-6")}>
+            <div className="flex min-w-0 flex-col items-start gap-6 *:animate-in *:duration-700 *:fill-mode-both *:fade-in *:slide-in-from-bottom-3 *:nth-2:delay-75 *:nth-3:delay-150 *:nth-4:delay-200 motion-reduce:*:animate-none">
               <Badge variant="outline" className="h-7 gap-2 rounded-full bg-card/60 px-3 text-sm backdrop-blur-md">
                 <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
                 Демо бесплатно, оплата после
@@ -517,7 +445,7 @@ export default function App() {
                 Делаю красивые сайты <AuroraText colors={AURORA}>по канонам</AuroraText>
               </h1>
               <p className="max-w-md text-lg text-balance text-muted-foreground lg:text-xl">
-                Сайты продуктов, брендов и витрины, которые наполняются сами
+                Сайты продуктов, брендов и{"\u00A0"}витрины, которые наполняются сами
               </p>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
                 <Button size="lg" className="h-11 px-5 text-base" render={ext(TG)}>
@@ -529,12 +457,25 @@ export default function App() {
                   <ArrowRightIcon data-icon="inline-end" />
                 </Button>
               </div>
-              <div className="mt-4 flex w-full flex-col gap-2.5 lg:max-w-md">
-                <span className="px-2 text-sm text-muted-foreground">Работы</span>
-                <Works main={main} onPick={pick} />
-              </div>
             </div>
-            <Stage key={main} id={main} />
+            <div className="flex min-w-0 flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <Tabs value={main} onValueChange={(v) => setMain(v as ProjectId)}>
+                  <TabsList>
+                    {order.map((id) => (
+                      <TabsTrigger key={id} value={id} className="px-3">
+                        {projects[id].tab}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </Tabs>
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <MousePointerClickIcon className="size-4" aria-hidden="true" />
+                  Сайт и телефон живые - нажмите и листайте
+                </p>
+              </div>
+              <Stage key={main} id={main} />
+            </div>
           </div>
         </section>
 
